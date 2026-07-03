@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaChat</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="me">
+          <div class="avatar" style="background:{{ user.color }}">{{ user.initial }}</div>
+          <span class="me-name">{{ user.username }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn" title="Log out">⏻</a>
+      </div>
+
+      <div class="search-wrap">
+        <input type="text" id="contactSearch" placeholder="Search or start new chat">
+      </div>
+
+      <div class="contact-list" id="contactList">
+        <!-- contacts injected by JS -->
+      </div>
+    </aside>
+
+    <!-- Chat panel -->
+    <main class="chat-panel" id="chatPanel">
+      <div class="chat-empty" id="chatEmpty">
+        <div class="empty-mark">N</div>
+        <h2>NovaChat</h2>
+        <p>Select a contact to start messaging.</p>
+      </div>
+
+      <div class="chat-active" id="chatActive" style="display:none;">
+        <header class="chat-header">
+          <div class="chat-contact">
+            <div class="avatar" id="chatAvatar"></div>
+            <div>
+              <div class="chat-contact-name" id="chatContactName"></div>
+              <div class="chat-contact-status" id="chatContactStatus"></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="messages" id="messages"></div>
+
+        <form class="composer" id="composerForm">
+          <button type="button" class="icon-btn" title="Attach" tabindex="-1">📎</button>
+          <input type="text" id="messageInput" placeholder="Type a message" autocomplete="off">
+          <button type="submit" class="send-btn" title="Send">➤</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    window.CURRENT_USER = {{ user | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
