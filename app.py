@@ -14,13 +14,21 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-change-me')
-app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{os.path.join(basedir, 'chat.db')}"
+
+# Use DATABASE_URL env var (set in Render) for production (Supabase PostgreSQL),
+# fall back to local SQLite for development.
+_db_url = os.environ.get('DATABASE_URL', f"sqlite:///{os.path.join(basedir, 'chat.db')}")
+# SQLAlchemy requires 'postgresql://' but Render/Supabase supplies 'postgres://'
+if _db_url.startswith('postgres://'):
+    _db_url = _db_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = _db_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
+# Use gevent async_mode for production (gunicorn + gevent-websocket on Render)
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode='gevent')
 
 AVATAR_COLORS = ['#1db954', '#5865f2', '#eb459e', '#f2a900', '#00b7c2',
                   '#ff6b6b', '#845ef7', '#20c997', '#fd7e14', '#4dabf7']
